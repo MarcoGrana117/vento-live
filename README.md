@@ -1,7 +1,7 @@
 # Vento Live
 
 Web app di Grana Racing che mostra il vento in tempo reale e ruota la bussola in base a come tieni il telefono.
-La bussola è un contagiri: l'anello esterno gira col telefono e la lancetta gialla indica da dove arriva il vento, il quadrante interno segna la velocità. Sotto trovi se lo hai in faccia, alle spalle o al traverso.
+La bussola è un contagiri: l'anello esterno gira col telefono e la freccia gialla punta nel verso in cui spinge il vento (le code sono dal lato da cui arriva), il quadrante interno segna la velocità. Sotto trovi se lo hai in faccia, alle spalle o al traverso.
 
 - Dati: [Open-Meteo](https://open-meteo.com) (gratuito, senza chiave), aggiornati ogni 5 minuti
 - Velocità in km/h, nodi o m/s, raffiche, scala Beaufort, previsione delle prossime ore

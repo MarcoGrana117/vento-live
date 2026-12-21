@@ -106,9 +106,10 @@ small{color:#777;font-size:13px;text-align:center}
         <path id="sector" fill="#ffed00" fill-opacity=".16" opacity="0"/>
         <g id="ticks"></g>
         <g id="cards" font-style="italic" font-weight="900" text-anchor="middle" dominant-baseline="central"></g>
-        <!-- lancetta del vento: punta verso il centro dal lato da cui soffia -->
+        <!-- freccia del vento: la coda sta dal lato da cui arriva, la punta dal lato verso cui spinge -->
         <g id="wind" opacity="0" filter="url(#glow)">
-          <path d="M0 -184 L-13 -150 L-4 -150 L-3 -118 L3 -118 L4 -150 L13 -150 Z" fill="#ffed00"/>
+          <path d="M-10 -184 L0 -174 L10 -184 M-10 -172 L0 -162 L10 -172 M-10 -160 L0 -150 L10 -160" fill="none" stroke="#ffed00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+          <path transform="rotate(180)" d="M0 -186 L-15 -148 L-4.5 -148 L-3.5 -116 L3.5 -116 L4.5 -148 L15 -148 Z" fill="#ffed00"/>
         </g>
       </g>
 
