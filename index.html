@@ -50,6 +50,8 @@ h1 em{color:var(--y);font-style:inherit}
 #rose{transition:transform .12s linear}
 #rel{text-align:center;font-size:24px;font-weight:800;font-style:italic;min-height:1.3em;text-transform:uppercase;letter-spacing:.5px}
 #rel.hl{color:var(--y)}
+#hdg{text-align:center;font-size:15px;color:var(--mute);margin-top:-8px;min-height:1.2em}
+#hdg b{color:var(--w);font-style:italic}
 .big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 6px}
 .big div{background:var(--panel);transform:skewX(-10deg);border-top:3px solid var(--y);padding:8px 6px;text-align:center}
 .big div>*{transform:skewX(10deg)}
@@ -129,6 +131,7 @@ small{color:#777;font-size:13px;text-align:center}
   </div>
 
   <div id="rel"></div>
+  <div id="hdg"></div>
 
   <div class="big">
     <div><b id="spd">–</b><span id="unitL">km/h</span></div>
@@ -311,17 +314,19 @@ function onHeading(h){
   if (smooth == null) smooth = h;
   else smooth += (((h - smooth + 540) % 360) - 180) * 0.2;
   heading = (smooth + 360) % 360;
+  $('hdg').innerHTML = `Telefono verso <b>${Math.round(heading) % 360}° ${card(heading)}</b>`;
   $('rose').style.transform = `rotate(${-smooth}deg)`;
   renderRel();
 }
 
 function startCompass(){
-  let gotAbs = false;
+  let gotAbs = false, ios = false;
   if ('ondeviceorientationabsolute' in window) {
-    addEventListener('deviceorientationabsolute', e => { if (e.alpha != null) { gotAbs = true; onHeading(360 - e.alpha); } });
+    addEventListener('deviceorientationabsolute', e => { if (!ios && e.alpha != null) { gotAbs = true; onHeading(360 - e.alpha); } });
   }
   addEventListener('deviceorientation', e => {
-    if (e.webkitCompassHeading != null) onHeading(e.webkitCompassHeading);        // iPhone
+    // iPhone: webkitCompassHeading è già in gradi da nord in senso orario; si usa solo quella
+    if (e.webkitCompassHeading != null) { ios = true; onHeading(e.webkitCompassHeading); }
     else if (!gotAbs && e.absolute && e.alpha != null) onHeading(360 - e.alpha);    // Android vecchi
   });
   setTimeout(() => { if (heading == null) { msg('Bussola non disponibile su questo dispositivo: nord in alto.'); renderRel(); } }, 3000);
