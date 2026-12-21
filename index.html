@@ -75,6 +75,14 @@ button.on{background:var(--y);color:#111;border-color:var(--y);font-weight:800}
 #start{width:100%;background:var(--y);color:#111;font-weight:900;font-size:19px;min-height:58px;border:0;text-transform:uppercase;letter-spacing:1px;
   clip-path:polygon(4% 0,100% 0,96% 100%,0 100%)}
 #search{display:none;gap:8px}
+#circ{display:none;flex-direction:column;gap:8px}
+#circ.open{display:flex}
+#circ ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#circ li button{width:100%;text-align:start;padding:6px 10px;line-height:1.2;font-style:normal;display:flex;flex-direction:column;justify-content:center;min-height:52px}
+#circ li button b{font-style:italic;font-weight:800;font-size:15px}
+#circ li button span{font-size:13px;color:var(--mute);font-weight:400}
+#circ li button.on span{color:#333}
+#here{width:100%}
 #search input{flex:1;font-style:normal}
 #msg{font-size:14px;color:var(--mute);text-align:center;min-height:1.2em}
 #msg.err{color:var(--warn)}
@@ -152,8 +160,15 @@ small{color:#777;font-size:13px;text-align:center}
     <button data-u="kn">nodi</button>
     <button data-u="ms">m/s</button>
     <button id="refresh">Aggiorna</button>
+    <button id="circBtn">Circuiti</button>
     <button id="cityBtn">Cerca luogo</button>
   </div>
+  <section id="circ" aria-label="Circuiti del motomondiale">
+    <h2>Circuiti MotoGP 2027</h2>
+    <button id="here">Usa la mia posizione</button>
+    <ul id="circList"></ul>
+    <small>Calendario 2027 provvisorio, in ordine indicativo di stagione.</small>
+  </section>
   <form id="search" class="row"><input id="q" placeholder="Città o località" autocomplete="off"><button>Vai</button></form>
 
   <small>Dati Open‑Meteo, aggiornati ogni 5 minuti. Tieni il telefono in piano, lontano da magneti.</small>
@@ -277,8 +292,54 @@ async function loadWind(){
   } catch (e) { msg('Impossibile scaricare i dati del vento. Controlla la connessione.', true); }
 }
 
-function setPos(p){
+// circuiti del calendario MotoGP 2027 (provvisorio): nome, paese, latitudine, longitudine
+const CIRCUITS = [
+  ['Buriram – Chang','Thailandia',14.958,103.085],
+  ['Lusail','Qatar',25.490,51.454],
+  ['Goiânia – Ayrton Senna','Brasile',-16.719,-49.192],
+  ['Buenos Aires – Gálvez','Argentina',-34.694,-58.459],
+  ['Austin – COTA','Stati Uniti',30.133,-97.641],
+  ['Jerez – Ángel Nieto','Spagna',36.709,-6.034],
+  ['Le Mans Bugatti','Francia',47.956,0.208],
+  ['Barcellona-Catalunya','Spagna',41.570,2.261],
+  ['Mugello','Italia',43.997,11.371],
+  ['Assen','Paesi Bassi',52.962,6.524],
+  ['Sachsenring','Germania',50.792,12.688],
+  ['Brno','Repubblica Ceca',49.203,16.445],
+  ['Silverstone','Gran Bretagna',52.072,-1.016],
+  ['Red Bull Ring','Austria',47.220,14.765],
+  ['MotorLand Aragón','Spagna',41.078,-0.205],
+  ['Misano','San Marino',43.962,12.684],
+  ['Portimão','Portogallo',37.227,-8.627],
+  ['Motegi','Giappone',36.533,140.227],
+  ['Sepang','Malesia',2.761,101.738],
+  ['Mandalika','Indonesia',-8.896,116.305],
+  ['Adelaide','Australia',-34.927,138.617],
+  ['Valencia – Cheste','Spagna',39.486,-0.630],
+];
+let saved = null; try { saved = JSON.parse(localStorage.getItem('place')); } catch {}
+
+function drawCircuits(){
+  $('circList').innerHTML = CIRCUITS.map(([n, c], i) =>
+    `<li><button data-c="${i}" class="${pos && pos.name === n ? 'on' : ''}"><b>${n}</b><span>${c}</span></button></li>`).join('');
+}
+$('circList').addEventListener('click', e => {
+  const b = e.target.closest('[data-c]'); if (!b) return;
+  const [n, , lat, lon] = CIRCUITS[b.dataset.c];
+  setPos({ lat, lon, name: n }, true);
+  $('circ').classList.remove('open');
+  scrollTo({ top: 0, behavior: 'smooth' });
+});
+$('circBtn').addEventListener('click', () => { drawCircuits(); $('circ').classList.toggle('open'); });
+$('here').addEventListener('click', () => {
+  try { localStorage.removeItem('place'); } catch {}
+  saved = null; $('circ').classList.remove('open'); locate();
+});
+
+function setPos(p, keep){
   pos = p;
+  // un circuito o un luogo cercato resta salvato per la prossima apertura
+  if (keep) { saved = p; try { localStorage.setItem('place', JSON.stringify(p)); } catch {} }
   $('place').textContent = p.name || `${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}`;
   loadWind();
   clearInterval(timer); timer = setInterval(loadWind, 5 * 60 * 1000);
@@ -301,7 +362,7 @@ $('search').addEventListener('submit', async e => {
     const d = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=it`)).json();
     const r = d.results?.[0];
     if (!r) { msg('Luogo non trovato.', true); return; }
-    setPos({ lat: r.latitude, lon: r.longitude, name: r.name + (r.admin1 ? ', ' + r.admin1 : '') });
+    setPos({ lat: r.latitude, lon: r.longitude, name: r.name + (r.admin1 ? ', ' + r.admin1 : '') }, true);
     $('search').style.display = 'none';
   } catch { msg('Ricerca non riuscita.', true); }
 });
@@ -342,7 +403,7 @@ $('start').addEventListener('click', async () => {
     }
   } catch {}
   startCompass();
-  locate();
+  if (!saved) locate();
 });
 
 document.querySelectorAll('[data-u]').forEach(b => b.addEventListener('click', () => setUnit(b.dataset.u)));
@@ -351,6 +412,7 @@ $('cityBtn').addEventListener('click', showSearch);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && pos) loadWind(); });
 
 setUnit(unit);
+if (saved && saved.lat != null) setPos(saved);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>

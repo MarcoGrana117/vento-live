@@ -8,3 +8,5 @@ La bussola è un contagiri: l'anello esterno gira col telefono e la freccia gial
 - Si installa come app: dal browser del telefono, "Aggiungi a schermata Home"
 
 Serve HTTPS (GitHub Pages va bene): senza, il telefono blocca GPS e bussola.
+
+Con il pulsante **Circuiti** scegli una pista del calendario MotoGP 2027 (provvisorio) e vedi il vento lì; l'ultima scelta resta salvata.
