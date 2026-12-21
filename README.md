@@ -10,3 +10,5 @@ La bussola è un contagiri: l'anello esterno gira col telefono e la freccia gial
 Serve HTTPS (GitHub Pages va bene): senza, il telefono blocca GPS e bussola.
 
 Con il pulsante **Circuiti** scegli una pista del calendario MotoGP 2027 (provvisorio) e vedi il vento lì; l'ultima scelta resta salvata.
+
+**Avviso raffiche**: scegli una soglia (si vede come tacca rossa sul contagiri). Quando le raffiche la superano compaiono un banner rosso, un segnale acustico, la vibrazione (dove il telefono la supporta) e una notifica se l'hai permessa. Le ore con raffiche oltre soglia sono evidenziate in rosso. Funziona con l'app aperta.

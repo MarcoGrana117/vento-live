@@ -87,7 +87,23 @@ button.on{background:var(--y);color:#111;border-color:var(--y);font-weight:800}
 #msg{font-size:14px;color:var(--mute);text-align:center;min-height:1.2em}
 #msg.err{color:var(--warn)}
 small{color:#777;font-size:13px;text-align:center}
-@media(prefers-reduced-motion:reduce){#rose{transition:none}}
+#alarm{display:flex;align-items:center;gap:10px;background:var(--warn);color:#fff;padding:10px 14px;transform:skewX(-8deg);animation:pulse .8s infinite alternate}
+#alarm[hidden]{display:none}
+#alarm>*{transform:skewX(8deg)}
+#alarm b{flex:1;font-style:italic;font-weight:900;font-size:18px;line-height:1.2}
+#alarm button{background:#fff;color:#111;border:0;font-weight:900}
+@keyframes pulse{to{background:#a81d12}}
+.al{align-items:center}
+#thr{width:84px;text-align:center;font-style:normal;font-weight:800}
+#thrU{color:var(--mute)}
+#alOn{flex:1 1 100%}
+#thrMinus,#thrPlus{width:52px;font-size:22px;font-style:normal}
+#alNext{font-size:14px;color:var(--mute)}
+#alNext.warn{color:var(--y)}
+#hours .g{display:block;font-size:12px}
+#hours div.over{border-bottom-color:var(--warn)}
+#hours div.over .g{color:var(--warn);font-weight:700}
+@media(prefers-reduced-motion:reduce){#rose{transition:none}#alarm{animation:none}}
 </style>
 </head>
 <body>
@@ -98,6 +114,8 @@ small{color:#777;font-size:13px;text-align:center}
     <div class="ttl"><h1>VENTO <em>LIVE</em></h1><span id="place">—</span></div>
   </header>
   <div class="lines"></div>
+
+  <div id="alarm" role="alert" hidden><b id="alarmT"></b><button id="alarmOk">OK</button></div>
 
   <div id="dial">
     <svg viewBox="-200 -200 400 400" aria-label="Contagiri con bussola e direzione del vento">
@@ -128,6 +146,7 @@ small{color:#777;font-size:13px;text-align:center}
       <circle r="112" fill="#0e0e0e" stroke="#2c2c2c" stroke-width="2"/>
       <g id="tach"></g>
       <path id="tachFill" fill="none" stroke="#ffed00" stroke-width="10" stroke-linecap="butt" filter="url(#glow)"/>
+      <line id="thrMk" stroke="#ff4b3a" stroke-width="5" opacity="0"/>
       <line id="gustMk" stroke="#fff" stroke-width="4" opacity="0"/>
       <g id="needle" opacity="0">
         <path d="M-3.5 14 L-1.2 -92 L1.2 -92 L3.5 14 Z" fill="#ffed00"/>
@@ -154,6 +173,16 @@ small{color:#777;font-size:13px;text-align:center}
 
   <h2>Prossime ore</h2>
   <div id="hours" aria-label="Prossime ore"></div>
+
+  <h2>Avviso raffiche</h2>
+  <div class="row al">
+    <button id="alOn" aria-pressed="false">Avviso spento</button>
+    <button id="thrMinus" aria-label="Abbassa la soglia">−</button>
+    <input id="thr" type="number" inputmode="decimal" min="1" aria-label="Soglia delle raffiche">
+    <button id="thrPlus" aria-label="Alza la soglia">+</button>
+    <span id="thrU">km/h</span>
+  </div>
+  <div id="alNext"></div>
 
   <div class="row">
     <button data-u="kmh" class="on">km/h</button>
@@ -186,6 +215,10 @@ const SWEEP = 120; // il contagiri va da -120° a +120°
 
 let unit = 'kmh'; try { unit = localStorage.getItem('unit') || 'kmh'; } catch {}
 let pos = null, wind = null, hourly = [], heading = null, smooth = null, timer = null;
+// avviso raffiche: soglia salvata sempre in km/h
+let al = { on: false, kmh: 40 }; try { al = { ...al, ...JSON.parse(localStorage.getItem('gustAlert')) }; } catch {}
+let alerted = false, silenced = false, actx = null;
+const STEP = { kmh: 5, kn: 2, ms: 1 };
 
 const pt = (r, a) => { a = a * Math.PI / 180; return [(r * Math.sin(a)).toFixed(2), (-r * Math.cos(a)).toFixed(2)]; };
 const arc = (r, a0, a1) => { const [x0,y0] = pt(r,a0), [x1,y1] = pt(r,a1); return `M${x0} ${y0} A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1} ${y1}`; };
@@ -227,7 +260,7 @@ function setUnit(u){
   unit = u; try { localStorage.setItem('unit', u); } catch {}
   document.querySelectorAll('[data-u]').forEach(b => b.classList.toggle('on', b.dataset.u === u));
   $('unitL').textContent = $('dUnit').textContent = UNITS[u][1];
-  drawTach(); render();
+  drawTach(); render(); drawAlert();
 }
 
 function render(){
@@ -250,10 +283,11 @@ function render(){
   const b = BFT.findIndex(([m]) => wind.spd < m);
   $('bft').innerHTML = `Forza <b>${b}</b> Beaufort · ${BFT[b][1]}`;
   const top = Math.max(...hourly.map(h => h.spd));
-  $('hours').innerHTML = hourly.map(h => `<div class="${h.spd === top ? 'hi' : ''}"><span>${h.t}</span>
+  $('hours').innerHTML = hourly.map(h => `<div class="${h.spd === top ? 'hi' : ''} ${al.on && h.gust >= al.kmh ? 'over' : ''}"><span>${h.t}</span>
     <svg viewBox="-12 -12 24 24"><g transform="rotate(${h.dir})"><path d="M0 10 L-6 -2 L6 -2 Z M-2 -2 V-10 H2 V-2" fill="#ffed00"/></g></svg>
-    <b>${fmt(h.spd)}</b><span>${card(h.dir)}</span></div>`).join('');
+    <b>${fmt(h.spd)}</b><span>${card(h.dir)}</span><span class="g">raff. ${fmt(h.gust ?? 0)}</span></div>`).join('');
   renderRel();
+  drawAlert();
 }
 
 function renderRel(){
@@ -280,14 +314,15 @@ async function loadWind(){
   msg('Aggiorno il vento…');
   try {
     const u = `https://api.open-meteo.com/v1/forecast?latitude=${pos.lat.toFixed(4)}&longitude=${pos.lon.toFixed(4)}`
-      + `&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=wind_speed_10m,wind_direction_10m`
+      + `&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m`
       + `&wind_speed_unit=kmh&timezone=auto&forecast_hours=12`;
     const d = await (await fetch(u)).json();
     if (d.error) throw new Error(d.reason);
     wind = { spd: d.current.wind_speed_10m, dir: d.current.wind_direction_10m, gust: d.current.wind_gusts_10m };
     const H = d.hourly;
-    hourly = H.time.slice(1, 12).map((t, i) => ({ t: t.slice(11, 16), spd: H.wind_speed_10m[i+1], dir: H.wind_direction_10m[i+1] }));
+    hourly = H.time.slice(1, 12).map((t, i) => ({ t: t.slice(11, 16), spd: H.wind_speed_10m[i+1], dir: H.wind_direction_10m[i+1], gust: H.wind_gusts_10m[i+1] }));
     render();
+    checkAlert();
     msg('Aggiornato alle ' + new Date().toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'}));
   } catch (e) { msg('Impossibile scaricare i dati del vento. Controlla la connessione.', true); }
 }
@@ -394,7 +429,92 @@ function startCompass(){
   setTimeout(() => { if (heading == null) { msg('Bussola non disponibile su questo dispositivo: nord in alto.'); renderRel(); } }, 3000);
 }
 
+// ---- avviso raffiche ----
+const uName = () => UNITS[unit][1];
+function saveAlert(){ try { localStorage.setItem('gustAlert', JSON.stringify(al)); } catch {} }
+
+function drawAlert(){
+  const k = UNITS[unit][0];
+  $('alOn').textContent = al.on ? 'Avviso attivo' : 'Avviso spento';
+  $('alOn').classList.toggle('on', al.on);
+  $('alOn').setAttribute('aria-pressed', al.on);
+  if (document.activeElement !== $('thr')) $('thr').value = Math.round(al.kmh * k * 10) / 10;
+  $('thr').step = STEP[unit];
+  $('thrU').textContent = uName();
+  // tacca rossa della soglia sul contagiri
+  const a = tachAngle(al.kmh), [x1,y1] = pt(86, a), [x2,y2] = pt(106, a);
+  Object.entries({x1,y1,x2,y2,opacity: al.on ? 1 : 0}).forEach(([n,v]) => $('thrMk').setAttribute(n, v));
+  const over = al.on && wind && wind.gust >= al.kmh;
+  $('alarm').hidden = !over || silenced;
+  if (over) $('alarmT').textContent = `Raffiche ${fmt(wind.gust)} ${uName()}: oltre la soglia di ${fmt(al.kmh)}`;
+  const nx = $('alNext');
+  nx.className = '';
+  if (!al.on) nx.textContent = 'Attiva l’avviso per essere avvisato quando le raffiche superano la soglia.';
+  else if (!wind) nx.textContent = 'In attesa dei dati del vento.';
+  else if (over) { nx.textContent = 'Raffiche oltre soglia adesso.'; nx.className = 'warn'; }
+  else {
+    const n = hourly.find(h => h.gust >= al.kmh);
+    if (n) { nx.textContent = `Previste raffiche oltre soglia alle ${n.t} (${fmt(n.gust)} ${uName()}).`; nx.className = 'warn'; }
+    else nx.textContent = `Nessuna raffica oltre ${fmt(al.kmh)} ${uName()} nelle prossime ore.`;
+  }
+}
+
+function unlockAudio(){
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {}
+}
+function beep(){
+  if (!actx) return;
+  try {
+    const t0 = actx.currentTime;
+    [0, .25, .5].forEach(t => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'square'; o.frequency.value = 880;
+      g.gain.setValueAtTime(.0001, t0 + t);
+      g.gain.exponentialRampToValueAtTime(.25, t0 + t + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, t0 + t + .18);
+      o.connect(g).connect(actx.destination); o.start(t0 + t); o.stop(t0 + t + .2);
+    });
+  } catch {}
+}
+function notify(body){
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const opt = { body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'raffiche', renotify: true };
+  if (navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.showNotification('Vento Live · raffiche', opt)).catch(() => {});
+  else try { new Notification('Vento Live · raffiche', opt); } catch {}
+}
+
+// chiamata a ogni nuovo dato: suona una volta quando si passa sopra la soglia
+function checkAlert(){
+  const over = al.on && wind && wind.gust >= al.kmh;
+  if (over && !alerted) {
+    alerted = true; silenced = false;
+    beep();
+    if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]);
+    notify(`Raffiche a ${fmt(wind.gust)} ${uName()} a ${pos?.name || 'posizione attuale'} (soglia ${fmt(al.kmh)})`);
+  }
+  if (!over) { alerted = false; silenced = false; }
+  drawAlert();
+}
+
+$('alOn').addEventListener('click', async () => {
+  al.on = !al.on; saveAlert(); unlockAudio();
+  if (al.on && 'Notification' in window && Notification.permission === 'default') {
+    try { await Notification.requestPermission(); } catch {}
+  }
+  alerted = false; render(); checkAlert();
+});
+function setThr(v){
+  const k = UNITS[unit][0];
+  if (!(v > 0)) { drawAlert(); return; }
+  al.kmh = v / k; saveAlert(); alerted = false; render(); checkAlert();
+}
+$('thr').addEventListener('change', () => setThr(parseFloat($('thr').value.replace(',', '.'))));
+$('thrMinus').addEventListener('click', () => setThr(Math.max(STEP[unit], Math.round(al.kmh * UNITS[unit][0]) - STEP[unit])));
+$('thrPlus').addEventListener('click', () => setThr(Math.round(al.kmh * UNITS[unit][0]) + STEP[unit]));
+$('alarmOk').addEventListener('click', () => { silenced = true; drawAlert(); });
+
 $('start').addEventListener('click', async () => {
+  unlockAudio();
   $('start').style.display = 'none';
   try {
     if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) {
