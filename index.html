@@ -3,77 +3,128 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Vento Live</title>
-<meta name="theme-color" content="#0b2a3c">
+<title>Vento Live · Grana Racing</title>
+<meta name="theme-color" content="#111111">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vento Live">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400;0,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b2a3c;--bg2:#103a52;--ink:#eaf6ff;--mute:#9cc0d6;--acc:#ffcf3f;--warn:#ff6f59}
+:root{--y:#ffed00;--w:#ffffff;--mute:#9a9a9a;--warn:#ff4b3a;--panel:#1a1a1aee}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:radial-gradient(120% 80% at 50% 30%,var(--bg2),var(--bg));color:var(--ink);
-  font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;
+html,body{min-height:100%}
+body{margin:0;color:var(--w);font:16px/1.4 Saira,system-ui,sans-serif;overflow-x:clip;
+  /* fibra di carbonio */
+  background-color:#131313;
+  background-image:
+    radial-gradient(90% 55% at 50% 32%,#ffed000d,transparent 70%),
+    linear-gradient(27deg,#161616 5px,transparent 5px),linear-gradient(207deg,#161616 5px,transparent 5px),
+    linear-gradient(27deg,#202020 5px,transparent 5px),linear-gradient(207deg,#202020 5px,transparent 5px),
+    linear-gradient(90deg,#1a1a1a 10px,transparent 10px),
+    linear-gradient(#1c1c1c 25%,#191919 25%,#191919 50%,transparent 50%,transparent 75%,#222 75%,#222);
+  background-size:100% 100%,20px 20px,20px 20px,20px 20px,20px 20px,20px 20px,20px 20px;
+  background-position:0 0,0 0,0 0,0 5px,0 5px,0 0,0 0;
+  background-attachment:fixed;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   -webkit-user-select:none;user-select:none}
-main{max-width:520px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px;min-height:100%}
-header{display:flex;justify-content:space-between;align-items:center;gap:8px}
-h1{font-size:20px;font-weight:800;margin:0}
-#place{color:var(--mute);font-size:14px;text-align:end;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#dial{position:relative;width:100%;aspect-ratio:1;max-width:440px;margin:0 auto}
-#dial svg{width:100%;height:100%;display:block}
+/* bandiera a scacchi */
+.flag{height:14px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/14px 14px;
+  -webkit-mask:linear-gradient(90deg,#000,transparent 75%);mask:linear-gradient(90deg,#000,transparent 75%)}
+main{max-width:520px;margin:0 auto;padding:10px 16px 20px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;gap:12px}
+header img{height:68px;width:auto;flex:none}
+.ttl{flex:1;line-height:1}
+h1{margin:0;font-size:30px;font-weight:900;font-style:italic;letter-spacing:.5px}
+h1 em{color:var(--y);font-style:inherit}
+#place{display:block;margin-top:6px;color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* righe di velocità */
+.lines{height:6px;background:linear-gradient(90deg,transparent,var(--y) 20%,var(--y) 55%,transparent) 0 0/100% 2px no-repeat,
+  linear-gradient(90deg,transparent 30%,#fff8 60%,transparent) 0 4px/100% 1px no-repeat;transform:skewX(-30deg)}
+#dial{width:100%;max-width:440px;margin:0 auto;aspect-ratio:1}
+#dial svg{width:100%;height:100%;display:block;overflow:visible}
+#dial text{font-family:Saira,system-ui,sans-serif}
 #rose{transition:transform .12s linear}
-#rel{text-align:center;font-size:22px;font-weight:800;min-height:1.4em}
-.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
-.big div{background:#ffffff10;border-radius:14px;padding:10px 4px}
-.big b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
-.big span{font-size:13px;color:var(--mute)}
-#hours{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
-#hours div{flex:none;width:64px;text-align:center;background:#ffffff0d;border-radius:12px;padding:8px 2px;font-size:13px;scroll-snap-align:start}
+#rel{text-align:center;font-size:24px;font-weight:800;font-style:italic;min-height:1.3em;text-transform:uppercase;letter-spacing:.5px}
+#rel.hl{color:var(--y)}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 6px}
+.big div{background:var(--panel);transform:skewX(-10deg);border-top:3px solid var(--y);padding:8px 6px;text-align:center}
+.big div>*{transform:skewX(10deg)}
+.big b{display:block;font-size:30px;line-height:1.1;font-weight:900;font-style:italic;font-variant-numeric:tabular-nums}
+.big span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bft{text-align:center;font-size:14px;color:var(--mute);font-style:italic}
+#bft b{color:var(--y)}
+h2{margin:4px 0 0;font-size:15px;font-weight:800;font-style:italic;color:var(--y);text-transform:uppercase;letter-spacing:1px}
+#hours{display:flex;gap:6px;overflow-x:auto;padding:2px 6px 6px;scroll-snap-type:x mandatory}
+#hours div{flex:none;width:62px;text-align:center;background:var(--panel);transform:skewX(-8deg);padding:8px 2px;font-size:13px;scroll-snap-align:start;border-bottom:2px solid #333}
+#hours div.hi{border-bottom-color:var(--y)}
+#hours div>*{transform:skewX(8deg)}
 #hours svg{width:22px;height:22px;display:block;margin:4px auto}
-#hours b{display:block;font-size:15px}
+#hours b{display:block;font-size:16px;font-style:italic;font-weight:800}
+#hours span{color:var(--mute)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-button,input{font:inherit;font-size:16px;color:var(--ink);background:#ffffff14;border:1px solid #ffffff26;border-radius:12px;min-height:44px;padding:0 14px}
-button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-button.on{background:var(--acc);color:#10202b;border-color:var(--acc);font-weight:700}
-#start{width:100%;background:var(--acc);color:#10202b;font-weight:800;font-size:18px;min-height:56px;border:0}
+button,input{font:inherit;font-size:16px;font-weight:600;color:var(--w);background:#1d1d1d;border:1px solid #3a3a3a;border-radius:4px;min-height:44px;padding:0 14px}
+button{font-style:italic}
+button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+button.on{background:var(--y);color:#111;border-color:var(--y);font-weight:800}
+#start{width:100%;background:var(--y);color:#111;font-weight:900;font-size:19px;min-height:58px;border:0;text-transform:uppercase;letter-spacing:1px;
+  clip-path:polygon(4% 0,100% 0,96% 100%,0 100%)}
 #search{display:none;gap:8px}
-#search input{flex:1}
+#search input{flex:1;font-style:normal}
 #msg{font-size:14px;color:var(--mute);text-align:center;min-height:1.2em}
 #msg.err{color:var(--warn)}
-small{color:var(--mute);font-size:13px;text-align:center}
+small{color:#777;font-size:13px;text-align:center}
 @media(prefers-reduced-motion:reduce){#rose{transition:none}}
 </style>
 </head>
 <body>
+<div class="flag"></div>
 <main>
-  <header><h1>Vento Live</h1><div id="place">—</div></header>
+  <header>
+    <img src="logo.png" alt="Grana Racing 117">
+    <div class="ttl"><h1>VENTO <em>LIVE</em></h1><span id="place">—</span></div>
+  </header>
+  <div class="lines"></div>
 
   <div id="dial">
-    <svg viewBox="-200 -200 400 400" aria-label="Bussola con direzione del vento">
-      <!-- indicatore fisso: la direzione in cui punta il telefono -->
-      <path d="M0 -196 L-11 -176 L11 -176 Z" fill="#ffffff"/>
+    <svg viewBox="-200 -200 400 400" aria-label="Contagiri con bussola e direzione del vento">
+      <defs>
+        <radialGradient id="face" r="0.6"><stop offset="0" stop-color="#232323"/><stop offset="1" stop-color="#0c0c0c"/></radialGradient>
+        <linearGradient id="bezel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a6a6a"/><stop offset=".5" stop-color="#1a1a1a"/><stop offset="1" stop-color="#4a4a4a"/></linearGradient>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <circle r="194" fill="url(#bezel)"/>
+      <circle r="186" fill="url(#face)"/>
+
+      <!-- anello esterno: bussola che ruota col telefono -->
       <g id="rose">
-        <circle r="168" fill="#ffffff08" stroke="#9fd8ff55" stroke-width="2"/>
+        <path id="sector" fill="#ffed00" fill-opacity=".16" opacity="0"/>
         <g id="ticks"></g>
-        <g font-weight="800" font-size="24" text-anchor="middle" dominant-baseline="central">
-          <text y="-138" fill="#ff6f59">N</text>
-          <text x="138" fill="#eaf6ff">E</text>
-          <text y="138" fill="#eaf6ff">S</text>
-          <text x="-138" fill="#eaf6ff">O</text>
-        </g>
-        <!-- freccia del vento: entra dal lato da cui soffia -->
-        <g id="wind" opacity="0">
-          <line x1="0" y1="-160" x2="0" y2="70" stroke="#ffcf3f" stroke-width="14" stroke-linecap="round"/>
-          <path d="M0 110 L-28 58 L28 58 Z" fill="#ffcf3f"/>
-          <circle cy="-160" r="12" fill="#ffcf3f"/>
+        <g id="cards" font-style="italic" font-weight="900" text-anchor="middle" dominant-baseline="central"></g>
+        <!-- lancetta del vento: punta verso il centro dal lato da cui soffia -->
+        <g id="wind" opacity="0" filter="url(#glow)">
+          <path d="M0 -184 L-13 -150 L-4 -150 L-3 -118 L3 -118 L4 -150 L13 -150 Z" fill="#ffed00"/>
         </g>
       </g>
-      <circle r="5" fill="#eaf6ff"/>
+
+      <!-- indice fisso: dove punta il telefono -->
+      <path d="M0 -183 L-10 -199 L10 -199 Z" fill="#fff"/>
+
+      <!-- quadrante interno fisso: contagiri della velocità -->
+      <circle r="112" fill="#0e0e0e" stroke="#2c2c2c" stroke-width="2"/>
+      <g id="tach"></g>
+      <path id="tachFill" fill="none" stroke="#ffed00" stroke-width="10" stroke-linecap="butt" filter="url(#glow)"/>
+      <line id="gustMk" stroke="#fff" stroke-width="4" opacity="0"/>
+      <g id="needle" opacity="0">
+        <path d="M-3.5 14 L-1.2 -92 L1.2 -92 L3.5 14 Z" fill="#ffed00"/>
+      </g>
+      <circle r="12" fill="#1b1b1b" stroke="#ffed00" stroke-width="2"/>
+      <text id="dSpd" y="48" text-anchor="middle" font-size="40" font-weight="900" font-style="italic" fill="#fff">–</text>
+      <text id="dUnit" y="68" text-anchor="middle" font-size="13" font-weight="600" fill="#9a9a9a">km/h</text>
+      <text y="94" text-anchor="middle" font-size="11" font-weight="700" font-style="italic" fill="#ffed00">GRANA RACING</text>
     </svg>
   </div>
 
@@ -84,11 +135,12 @@ small{color:var(--mute);font-size:13px;text-align:center}
     <div><b id="gst">–</b><span>raffiche</span></div>
     <div><b id="dir">–</b><span id="deg">da</span></div>
   </div>
-  <small id="bft"></small>
+  <div id="bft"></div>
 
   <button id="start">Avvia bussola e posizione</button>
   <div id="msg"></div>
 
+  <h2>Prossime ore</h2>
   <div id="hours" aria-label="Prossime ore"></div>
 
   <div class="row">
@@ -100,7 +152,7 @@ small{color:var(--mute);font-size:13px;text-align:center}
   </div>
   <form id="search" class="row"><input id="q" placeholder="Città o località" autocomplete="off"><button>Vai</button></form>
 
-  <small>Dati: Open‑Meteo, aggiornati ogni 5 minuti. Tieni il telefono in piano, lontano da magneti.</small>
+  <small>Dati Open‑Meteo, aggiornati ogni 5 minuti. Tieni il telefono in piano, lontano da magneti.</small>
 </main>
 
 <script>
@@ -109,16 +161,44 @@ const $ = id => document.getElementById(id);
 const CARD = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
 const NAMES = {N:'Tramontana',NE:'Grecale',E:'Levante',SE:'Scirocco',S:'Ostro',SO:'Libeccio',O:'Ponente',NO:'Maestrale'};
 const BFT = [[1,'Calma'],[6,'Bava di vento'],[12,'Brezza leggera'],[20,'Brezza tesa'],[29,'Vento moderato'],[39,'Vento teso'],[50,'Vento fresco'],[62,'Vento forte'],[75,'Burrasca'],[89,'Burrasca forte'],[103,'Tempesta'],[118,'Tempesta violenta'],[1e9,'Uragano']];
-const UNITS = {kmh:[1,'km/h'],kn:[1/1.852,'nodi'],ms:[1/3.6,'m/s']};
+// fattore da km/h, etichetta, fondo scala del contagiri, passo delle tacche grandi
+const UNITS = {kmh:[1,'km/h',60,10], kn:[1/1.852,'nodi',35,5], ms:[1/3.6,'m/s',18,3]};
+const SWEEP = 120; // il contagiri va da -120° a +120°
 
 let unit = 'kmh'; try { unit = localStorage.getItem('unit') || 'kmh'; } catch {}
 let pos = null, wind = null, hourly = [], heading = null, smooth = null, timer = null;
 
-// tacche della rosa
-$('ticks').innerHTML = Array.from({length:72},(_,i)=>{
-  const big = i % 9 === 0, r1 = big ? 150 : 158;
-  return `<line y1="-${r1}" y2="-166" transform="rotate(${i*5})" stroke="#9fd8ff" stroke-opacity="${big?.9:.4}" stroke-width="${big?3:1.5}"/>`;
+const pt = (r, a) => { a = a * Math.PI / 180; return [(r * Math.sin(a)).toFixed(2), (-r * Math.cos(a)).toFixed(2)]; };
+const arc = (r, a0, a1) => { const [x0,y0] = pt(r,a0), [x1,y1] = pt(r,a1); return `M${x0} ${y0} A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1} ${y1}`; };
+
+// --- anello bussola: tacche, gradi, punti cardinali ---
+$('ticks').innerHTML = Array.from({length:180},(_,i)=>{
+  const d = i*2, maj = d%30===0, mid = d%10===0;
+  const r1 = maj ? 160 : mid ? 168 : 174;
+  return `<line y1="-${r1}" y2="-184" transform="rotate(${d})" stroke="${maj?'#fff':'#8a8a8a'}" stroke-width="${maj?3:mid?2:1}"/>`;
 }).join('');
+const LBL = {0:['N','#ffed00',30],90:['E','#fff',26],180:['S','#fff',26],270:['O','#fff',26]};
+$('cards').innerHTML = Array.from({length:12},(_,i)=>{
+  const d = i*30, [x,y] = pt(138, d), L = LBL[d];
+  return L ? `<text x="${x}" y="${y}" fill="${L[1]}" font-size="${L[2]}" transform="rotate(${d} ${x} ${y})">${L[0]}</text>`
+           : `<text x="${x}" y="${y}" fill="#bbb" font-size="13" transform="rotate(${d} ${x} ${y})">${d}</text>`;
+}).join('');
+
+// --- contagiri interno (velocità) ---
+function drawTach(){
+  const [, , max, step] = UNITS[unit], red = max * 0.75;
+  let h = `<path d="${arc(96,-SWEEP,SWEEP)}" fill="none" stroke="#262626" stroke-width="10"/>`;
+  h += `<path d="${arc(96, -SWEEP + 2*SWEEP*red/max, SWEEP)}" fill="none" stroke="#ff4b3a" stroke-opacity=".45" stroke-width="10"/>`;
+  const n = max / step;
+  for (let i = 0; i <= n*2; i++) {
+    const a = -SWEEP + 2*SWEEP*i/(n*2), maj = i % 2 === 0;
+    const [x1,y1] = pt(maj ? 78 : 84, a), [x2,y2] = pt(90, a);
+    h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${maj?'#fff':'#777'}" stroke-width="${maj?2.5:1.5}"/>`;
+    if (maj) { const [tx,ty] = pt(64, a); h += `<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" font-style="italic" fill="#ddd">${i/2*step}</text>`; }
+  }
+  $('tach').innerHTML = h;
+}
+const tachAngle = v => { const [k, , max] = UNITS[unit]; return -SWEEP + 2*SWEEP*Math.min(v*k, max)/max; };
 
 const card = d => CARD[Math.round(((d % 360) + 360) % 360 / 22.5) % 16];
 const fmt = v => { const x = v * UNITS[unit][0]; return x < 10 ? x.toFixed(1) : Math.round(x); };
@@ -127,30 +207,40 @@ const msg = (t, err) => { $('msg').textContent = t; $('msg').className = err ? '
 function setUnit(u){
   unit = u; try { localStorage.setItem('unit', u); } catch {}
   document.querySelectorAll('[data-u]').forEach(b => b.classList.toggle('on', b.dataset.u === u));
-  $('unitL').textContent = UNITS[u][1];
-  render();
+  $('unitL').textContent = $('dUnit').textContent = UNITS[u][1];
+  drawTach(); render();
 }
 
 function render(){
   if (!wind) return;
   $('wind').setAttribute('opacity', 1);
   $('wind').setAttribute('transform', `rotate(${wind.dir})`);
-  $('spd').textContent = fmt(wind.spd);
+  $('sector').setAttribute('opacity', 1);
+  $('sector').setAttribute('d', `${arc(186, wind.dir-15, wind.dir+15)} L${pt(112,wind.dir+15).join(' ')} A112 112 0 0 0 ${pt(112,wind.dir-15).join(' ')} Z`);
+  const a = tachAngle(wind.spd);
+  $('needle').setAttribute('opacity', 1);
+  $('needle').setAttribute('transform', `rotate(${a})`);
+  $('tachFill').setAttribute('d', a > -SWEEP + .5 ? arc(96, -SWEEP, a) : '');
+  const g = tachAngle(wind.gust), [g1x,g1y] = pt(91, g), [g2x,g2y] = pt(102, g);
+  Object.entries({x1:g1x,y1:g1y,x2:g2x,y2:g2y,opacity:1}).forEach(([k,v]) => $('gustMk').setAttribute(k, v));
+  $('dSpd').textContent = $('spd').textContent = fmt(wind.spd);
   $('gst').textContent = fmt(wind.gust);
   const c = card(wind.dir);
   $('dir').textContent = c;
   $('deg').textContent = `da ${Math.round(wind.dir)}°` + (NAMES[c] ? ' · ' + NAMES[c] : '');
   const b = BFT.findIndex(([m]) => wind.spd < m);
-  $('bft').textContent = `Forza ${b} Beaufort · ${BFT[b][1]}`;
-  $('hours').innerHTML = hourly.map(h => `<div><span>${h.t}</span>
-    <svg viewBox="-12 -12 24 24"><g transform="rotate(${h.dir})"><path d="M0 10 L-6 -2 L6 -2 Z M-2 -2 V-10 H2 V-2" fill="#ffcf3f"/></g></svg>
+  $('bft').innerHTML = `Forza <b>${b}</b> Beaufort · ${BFT[b][1]}`;
+  const top = Math.max(...hourly.map(h => h.spd));
+  $('hours').innerHTML = hourly.map(h => `<div class="${h.spd === top ? 'hi' : ''}"><span>${h.t}</span>
+    <svg viewBox="-12 -12 24 24"><g transform="rotate(${h.dir})"><path d="M0 10 L-6 -2 L6 -2 Z M-2 -2 V-10 H2 V-2" fill="#ffed00"/></g></svg>
     <b>${fmt(h.spd)}</b><span>${card(h.dir)}</span></div>`).join('');
   renderRel();
 }
 
 function renderRel(){
   if (!wind) return;
-  if (heading == null) { $('rel').textContent = 'Bussola non attiva · nord in alto'; return; }
+  const el = $('rel');
+  if (heading == null) { el.textContent = 'Bussola non attiva · nord in alto'; el.className = ''; return; }
   // angolo da cui arriva il vento rispetto a dove punta il telefono
   const r = ((wind.dir - heading + 540) % 360) - 180, a = Math.abs(r);
   const side = r > 0 ? 'destra' : 'sinistra';
@@ -161,7 +251,8 @@ function renderRel(){
   else if (a < 70) t = `Vento di prua da ${side}`;
   else if (a <= 110) t = `Vento al traverso da ${side}`;
   else t = `Vento al giardinetto da ${side}`;
-  $('rel').textContent = t;
+  el.textContent = t;
+  el.className = a < 25 || a > 155 ? 'hl' : '';
 }
 
 // ---- meteo ----
@@ -182,13 +273,10 @@ async function loadWind(){
   } catch (e) { msg('Impossibile scaricare i dati del vento. Controlla la connessione.', true); }
 }
 
-async function placeName(){
-  if (pos.name) { $('place').textContent = pos.name; return; }
-  $('place').textContent = `${pos.lat.toFixed(3)}, ${pos.lon.toFixed(3)}`;
-}
-
 function setPos(p){
-  pos = p; placeName(); loadWind();
+  pos = p;
+  $('place').textContent = p.name || `${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}`;
+  loadWind();
   clearInterval(timer); timer = setInterval(loadWind, 5 * 60 * 1000);
 }
 
