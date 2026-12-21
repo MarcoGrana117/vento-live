@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vento Live</title>
+<meta name="theme-color" content="#0b2a3c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b2a3c;--bg2:#103a52;--ink:#eaf6ff;--mute:#9cc0d6;--acc:#ffcf3f;--warn:#ff6f59}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 30%,var(--bg2),var(--bg));color:var(--ink);
+  font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-user-select:none;user-select:none}
+main{max-width:520px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px;min-height:100%}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:20px;font-weight:800;margin:0}
+#place{color:var(--mute);font-size:14px;text-align:end;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dial{position:relative;width:100%;aspect-ratio:1;max-width:440px;margin:0 auto}
+#dial svg{width:100%;height:100%;display:block}
+#rose{transition:transform .12s linear}
+#rel{text-align:center;font-size:22px;font-weight:800;min-height:1.4em}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
+.big div{background:#ffffff10;border-radius:14px;padding:10px 4px}
+.big b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.big span{font-size:13px;color:var(--mute)}
+#hours{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+#hours div{flex:none;width:64px;text-align:center;background:#ffffff0d;border-radius:12px;padding:8px 2px;font-size:13px;scroll-snap-align:start}
+#hours svg{width:22px;height:22px;display:block;margin:4px auto}
+#hours b{display:block;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button,input{font:inherit;font-size:16px;color:var(--ink);background:#ffffff14;border:1px solid #ffffff26;border-radius:12px;min-height:44px;padding:0 14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);color:#10202b;border-color:var(--acc);font-weight:700}
+#start{width:100%;background:var(--acc);color:#10202b;font-weight:800;font-size:18px;min-height:56px;border:0}
+#search{display:none;gap:8px}
+#search input{flex:1}
+#msg{font-size:14px;color:var(--mute);text-align:center;min-height:1.2em}
+#msg.err{color:var(--warn)}
+small{color:var(--mute);font-size:13px;text-align:center}
+@media(prefers-reduced-motion:reduce){#rose{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Vento Live</h1><div id="place">—</div></header>
+
+  <div id="dial">
+    <svg viewBox="-200 -200 400 400" aria-label="Bussola con direzione del vento">
+      <!-- indicatore fisso: la direzione in cui punta il telefono -->
+      <path d="M0 -196 L-11 -176 L11 -176 Z" fill="#ffffff"/>
+      <g id="rose">
+        <circle r="168" fill="#ffffff08" stroke="#9fd8ff55" stroke-width="2"/>
+        <g id="ticks"></g>
+        <g font-weight="800" font-size="24" text-anchor="middle" dominant-baseline="central">
+          <text y="-138" fill="#ff6f59">N</text>
+          <text x="138" fill="#eaf6ff">E</text>
+          <text y="138" fill="#eaf6ff">S</text>
+          <text x="-138" fill="#eaf6ff">O</text>
+        </g>
+        <!-- freccia del vento: entra dal lato da cui soffia -->
+        <g id="wind" opacity="0">
+          <line x1="0" y1="-160" x2="0" y2="70" stroke="#ffcf3f" stroke-width="14" stroke-linecap="round"/>
+          <path d="M0 110 L-28 58 L28 58 Z" fill="#ffcf3f"/>
+          <circle cy="-160" r="12" fill="#ffcf3f"/>
+        </g>
+      </g>
+      <circle r="5" fill="#eaf6ff"/>
+    </svg>
+  </div>
+
+  <div id="rel"></div>
+
+  <div class="big">
+    <div><b id="spd">–</b><span id="unitL">km/h</span></div>
+    <div><b id="gst">–</b><span>raffiche</span></div>
+    <div><b id="dir">–</b><span id="deg">da</span></div>
+  </div>
+  <small id="bft"></small>
+
+  <button id="start">Avvia bussola e posizione</button>
+  <div id="msg"></div>
+
+  <div id="hours" aria-label="Prossime ore"></div>
+
+  <div class="row">
+    <button data-u="kmh" class="on">km/h</button>
+    <button data-u="kn">nodi</button>
+    <button data-u="ms">m/s</button>
+    <button id="refresh">Aggiorna</button>
+    <button id="cityBtn">Cerca luogo</button>
+  </div>
+  <form id="search" class="row"><input id="q" placeholder="Città o località" autocomplete="off"><button>Vai</button></form>
+
+  <small>Dati: Open‑Meteo, aggiornati ogni 5 minuti. Tieni il telefono in piano, lontano da magneti.</small>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const CARD = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
+const NAMES = {N:'Tramontana',NE:'Grecale',E:'Levante',SE:'Scirocco',S:'Ostro',SO:'Libeccio',O:'Ponente',NO:'Maestrale'};
+const BFT = [[1,'Calma'],[6,'Bava di vento'],[12,'Brezza leggera'],[20,'Brezza tesa'],[29,'Vento moderato'],[39,'Vento teso'],[50,'Vento fresco'],[62,'Vento forte'],[75,'Burrasca'],[89,'Burrasca forte'],[103,'Tempesta'],[118,'Tempesta violenta'],[1e9,'Uragano']];
+const UNITS = {kmh:[1,'km/h'],kn:[1/1.852,'nodi'],ms:[1/3.6,'m/s']};
+
+let unit = 'kmh'; try { unit = localStorage.getItem('unit') || 'kmh'; } catch {}
+let pos = null, wind = null, hourly = [], heading = null, smooth = null, timer = null;
+
+// tacche della rosa
+$('ticks').innerHTML = Array.from({length:72},(_,i)=>{
+  const big = i % 9 === 0, r1 = big ? 150 : 158;
+  return `<line y1="-${r1}" y2="-166" transform="rotate(${i*5})" stroke="#9fd8ff" stroke-opacity="${big?.9:.4}" stroke-width="${big?3:1.5}"/>`;
+}).join('');
+
+const card = d => CARD[Math.round(((d % 360) + 360) % 360 / 22.5) % 16];
+const fmt = v => { const x = v * UNITS[unit][0]; return x < 10 ? x.toFixed(1) : Math.round(x); };
+const msg = (t, err) => { $('msg').textContent = t; $('msg').className = err ? 'err' : ''; };
+
+function setUnit(u){
+  unit = u; try { localStorage.setItem('unit', u); } catch {}
+  document.querySelectorAll('[data-u]').forEach(b => b.classList.toggle('on', b.dataset.u === u));
+  $('unitL').textContent = UNITS[u][1];
+  render();
+}
+
+function render(){
+  if (!wind) return;
+  $('wind').setAttribute('opacity', 1);
+  $('wind').setAttribute('transform', `rotate(${wind.dir})`);
+  $('spd').textContent = fmt(wind.spd);
+  $('gst').textContent = fmt(wind.gust);
+  const c = card(wind.dir);
+  $('dir').textContent = c;
+  $('deg').textContent = `da ${Math.round(wind.dir)}°` + (NAMES[c] ? ' · ' + NAMES[c] : '');
+  const b = BFT.findIndex(([m]) => wind.spd < m);
+  $('bft').textContent = `Forza ${b} Beaufort · ${BFT[b][1]}`;
+  $('hours').innerHTML = hourly.map(h => `<div><span>${h.t}</span>
+    <svg viewBox="-12 -12 24 24"><g transform="rotate(${h.dir})"><path d="M0 10 L-6 -2 L6 -2 Z M-2 -2 V-10 H2 V-2" fill="#ffcf3f"/></g></svg>
+    <b>${fmt(h.spd)}</b><span>${card(h.dir)}</span></div>`).join('');
+  renderRel();
+}
+
+function renderRel(){
+  if (!wind) return;
+  if (heading == null) { $('rel').textContent = 'Bussola non attiva · nord in alto'; return; }
+  // angolo da cui arriva il vento rispetto a dove punta il telefono
+  const r = ((wind.dir - heading + 540) % 360) - 180, a = Math.abs(r);
+  const side = r > 0 ? 'destra' : 'sinistra';
+  let t;
+  if (wind.spd < 1) t = 'Calma piatta';
+  else if (a < 25) t = 'Vento in faccia';
+  else if (a > 155) t = 'Vento alle spalle';
+  else if (a < 70) t = `Vento di prua da ${side}`;
+  else if (a <= 110) t = `Vento al traverso da ${side}`;
+  else t = `Vento al giardinetto da ${side}`;
+  $('rel').textContent = t;
+}
+
+// ---- meteo ----
+async function loadWind(){
+  if (!pos) return;
+  msg('Aggiorno il vento…');
+  try {
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${pos.lat.toFixed(4)}&longitude=${pos.lon.toFixed(4)}`
+      + `&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=wind_speed_10m,wind_direction_10m`
+      + `&wind_speed_unit=kmh&timezone=auto&forecast_hours=12`;
+    const d = await (await fetch(u)).json();
+    if (d.error) throw new Error(d.reason);
+    wind = { spd: d.current.wind_speed_10m, dir: d.current.wind_direction_10m, gust: d.current.wind_gusts_10m };
+    const H = d.hourly;
+    hourly = H.time.slice(1, 12).map((t, i) => ({ t: t.slice(11, 16), spd: H.wind_speed_10m[i+1], dir: H.wind_direction_10m[i+1] }));
+    render();
+    msg('Aggiornato alle ' + new Date().toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'}));
+  } catch (e) { msg('Impossibile scaricare i dati del vento. Controlla la connessione.', true); }
+}
+
+async function placeName(){
+  if (pos.name) { $('place').textContent = pos.name; return; }
+  $('place').textContent = `${pos.lat.toFixed(3)}, ${pos.lon.toFixed(3)}`;
+}
+
+function setPos(p){
+  pos = p; placeName(); loadWind();
+  clearInterval(timer); timer = setInterval(loadWind, 5 * 60 * 1000);
+}
+
+function locate(){
+  if (!navigator.geolocation) { msg('Posizione non disponibile: cerca un luogo.', true); showSearch(); return; }
+  navigator.geolocation.getCurrentPosition(
+    p => setPos({ lat: p.coords.latitude, lon: p.coords.longitude, name: 'Posizione attuale' }),
+    () => { msg('Posizione negata: cerca un luogo a mano.', true); showSearch(); },
+    { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+}
+
+function showSearch(){ $('search').style.display = 'flex'; $('q').focus(); }
+
+$('search').addEventListener('submit', async e => {
+  e.preventDefault();
+  const q = $('q').value.trim(); if (!q) return;
+  try {
+    const d = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=it`)).json();
+    const r = d.results?.[0];
+    if (!r) { msg('Luogo non trovato.', true); return; }
+    setPos({ lat: r.latitude, lon: r.longitude, name: r.name + (r.admin1 ? ', ' + r.admin1 : '') });
+    $('search').style.display = 'none';
+  } catch { msg('Ricerca non riuscita.', true); }
+});
+
+// ---- bussola ----
+function onHeading(h){
+  if (h == null || isNaN(h)) return;
+  const so = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+  h = (h + so + 360) % 360;
+  // filtro passa-basso sull'angolo, seguendo il percorso più corto
+  if (smooth == null) smooth = h;
+  else smooth += (((h - smooth + 540) % 360) - 180) * 0.2;
+  heading = (smooth + 360) % 360;
+  $('rose').style.transform = `rotate(${-smooth}deg)`;
+  renderRel();
+}
+
+function startCompass(){
+  let gotAbs = false;
+  if ('ondeviceorientationabsolute' in window) {
+    addEventListener('deviceorientationabsolute', e => { if (e.alpha != null) { gotAbs = true; onHeading(360 - e.alpha); } });
+  }
+  addEventListener('deviceorientation', e => {
+    if (e.webkitCompassHeading != null) onHeading(e.webkitCompassHeading);        // iPhone
+    else if (!gotAbs && e.absolute && e.alpha != null) onHeading(360 - e.alpha);    // Android vecchi
+  });
+  setTimeout(() => { if (heading == null) { msg('Bussola non disponibile su questo dispositivo: nord in alto.'); renderRel(); } }, 3000);
+}
+
+$('start').addEventListener('click', async () => {
+  $('start').style.display = 'none';
+  try {
+    if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) {
+      const r = await DeviceOrientationEvent.requestPermission(); // iOS chiede il permesso
+      if (r !== 'granted') msg('Permesso bussola negato.', true);
+    }
+  } catch {}
+  startCompass();
+  locate();
+});
+
+document.querySelectorAll('[data-u]').forEach(b => b.addEventListener('click', () => setUnit(b.dataset.u)));
+$('refresh').addEventListener('click', () => pos ? loadWind() : locate());
+$('cityBtn').addEventListener('click', showSearch);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && pos) loadWind(); });
+
+setUnit(unit);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
